@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thylacosmilus — MBio</title>
+<meta name="claude:search" content="Página-protótipo de ponto interativo de exposição de museu, aberta por QR code: um modelo 3D giratório de Thylacosmilus com botão para alternar entre esqueleto e reconstrução em vida e botão de realidade aumentada. Visual amarelo e laranja de linha do tempo geológica, com textos curtos de divulgação científica. Também chamada de ficha de espécie, etiqueta digital ou visualizador AR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,600;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de museu ao ar livre — direto, curioso, para quem está em pé com o celular na mão.
+   IDEA: a etiqueta de espécie dos painéis da Era Cenozoica, que ganha volume.
+   PICTURE: o próprio modelo 3D, grande, com a alternância esqueleto/em vida.
+   COLOUR and TYPE: amarelo Neógeno do painel, laranja-queimado das silhuetas, tinta quase preta; Fira Sans como nos painéis.
+   LAYOUT: coluna única de celular; acima de 900px, modelo à esquerda e texto à direita. */
+:root{color-scheme:light dark;--bg:light-dark(#fffbe6,#1d1606);--band:light-dark(#ffd93b,#3a2c05);--ink:light-dark(#1d1606,#fff4cf);--soft:light-dark(#5b4a1e,#d9c88f);--accent:light-dark(#c9741a,#f2a54a);--card:light-dark(#ffffff,#2a2009);--line:light-dark(#ecdca3,#4a3a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.05;text-wrap:balance}
+.band{padding:clamp(20px,4vw,56px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);padding-bottom:0}
+.wrap{max-width:1180px;margin:0 auto}
+.era{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;font-weight:600;color:var(--soft);font-size:15px}
+.era b{background:var(--ink);color:var(--band);padding:3px 10px;border-radius:4px;font-weight:600}
+h1{font-size:clamp(36px,8vw,52px);font-weight:800;font-style:italic;margin-top:10px}
+.sub{font-size:19px;margin:6px 0 18px;color:var(--soft)}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="era"><b>Neógeno</b><span>23 Ma ~ 2,58 Ma</span><span>Era Cenozoica</span></div>
+    <h1>Thylacosmilus</h1>
+    <p class="sub">O “dente-de-sabre” que não era gato.</p>
+  </div>
+</header>
+
+<style>
+.stage{background:linear-gradient(var(--band) 0 38%,var(--bg) 38%);padding-top:0}
+.grid{max-width:1180px;margin:0 auto;display:grid;gap:clamp(20px,3vw,40px)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.stage{background:linear-gradient(var(--band) 0 30%,var(--bg) 30%)}}
+.viewer{background:var(--card);border-radius:18px;box-shadow:0 14px 40px -18px rgba(60,40,0,.45);overflow:hidden}
+model-viewer{width:100%;height:min(62vh,520px);background:radial-gradient(circle at 50% 70%,light-dark(#fff3c4,#3b2e0c),var(--card) 70%);--poster-color:transparent}
+.toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.toggle button{font:600 16px "Fira Sans",sans-serif;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--band);border-color:var(--ink)}
+.toggle button:focus-visible,.ar:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ar{position:absolute;right:12px;bottom:12px;font:600 16px "Fira Sans",sans-serif;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--accent);color:#1d1606;box-shadow:0 6px 18px -6px rgba(0,0,0,.5);cursor:pointer}
+.hint{position:absolute;left:12px;top:12px;font-size:13px;background:color-mix(in srgb,var(--card) 85%,transparent);padding:4px 10px;border-radius:8px;color:var(--soft)}
+.prog{position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent);transform-origin:left;transition:transform .2s}
+.temp{font-size:13px;color:var(--soft);padding:0 14px 12px;margin:0}
+</style>
+<main class="band stage">
+  <div class="grid">
+    <section class="viewer" aria-label="Modelo 3D">
+      <model-viewer id="mv" src="thylacosmilus-esqueleto.glb" alt="Modelo 3D do crânio de Thylacosmilus, com os longos caninos superiores" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg" shadow-intensity="1" exposure="1.05" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-orbit="35deg 75deg auto">
+        <div class="prog" slot="progress-bar" id="prog"></div>
+        <span class="hint" id="hint">Arraste para girar · pinça para zoom</span>
+        <button class="ar" slot="ar-button">Ver no seu espaço</button>
+      </model-viewer>
+      <div class="toggle" role="group" aria-label="Escolha o modelo">
+        <button type="button" id="b-esq" aria-pressed="true">Esqueleto</button>
+        <button type="button" id="b-vida" aria-pressed="false">Em vida</button>
+      </div>
+      <p class="temp" id="arnote" hidden><strong>Sem RA nesta prévia:</strong> dentro do Claude o celular bloqueia a câmera. O botão "Ver no seu espaço" aparece quando a página estiver no site do MBio.</p>
+      <p class="temp">Modelos provisórios, só para testar o fluxo. Entram aqui o .glb do crânio escaneado e a paleoarte final.</p>
+    </section>
+
+<style>
+.txt h2{font-size:clamp(24px,4vw,32px);margin:4px 0 10px}
+.txt p{margin:0 0 14px;max-width:62ch}
+.facts{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.facts li{background:var(--card);border-radius:14px;padding:14px 16px;border-left:6px solid var(--accent)}
+.facts strong{display:block;font-size:17px}
+.draft{display:inline-block;font-size:13px;color:var(--soft);border:1px dashed var(--soft);border-radius:6px;padding:2px 8px;margin-bottom:10px}
+</style>
+    <section class="txt">
+      <span class="draft">Rascunho de texto para revisão científica</span>
+      <h2 id="t-title">Parece um tigre. É parente dos marsupiais.</h2>
+      <p id="t-body">Thylacosmilus viveu na América do Sul entre o Mioceno e o Plioceno. Era um esparassodonte, grupo de predadores aparentado aos marsupiais atuais. Os gatos-dente-de-sabre, como o Smilodon, são felinos e só chegaram aqui depois. Os dois grupos chegaram a dentes parecidos por caminhos diferentes: é a evolução convergente.</p>
+      <ul class="facts">
+        <li><strong>Dentes que não paravam de crescer</strong>Os caninos superiores tinham raiz aberta e cresciam a vida toda, como os incisivos de um roedor.</li>
+        <li><strong>Uma “bainha” na mandíbula</strong>Duas abas ósseas no queixo protegiam os caninos com a boca fechada.</li>
+        <li><strong>Olhos para os lados</strong>As órbitas voltadas para fora davam pouca visão em 3D, ao contrário dos felinos.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<style>
+.foot{background:var(--band)}
+.nav{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav a{display:block;min-height:64px;padding:12px 16px;border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}
+.nav a span{display:block;font-size:13px;color:var(--soft)}
+.nav a b{font-style:italic}
+.nav a:last-child{text-align:right}
+.cred{max-width:1180px;margin:18px auto 0;font-size:14px;color:var(--soft)}
+.cred p{margin:4px 0}
+</style>
+<footer class="band foot">
+  <nav class="nav" aria-label="Outras espécies da linha do tempo">
+    <a href="#"><span>← Anterior</span><b>Megalodonte</b></a>
+    <a href="#"><span>Próxima →</span><b>Mammuthus</b></a>
+  </nav>
+  <div class="cred">
+    <p><strong>Onde está:</strong> painel da Era Cenozoica, linha do tempo do MBio, campus Darcy Ribeiro.</p>
+    <p><strong>Créditos dos modelos:</strong> a preencher (fonte, autor e licença de cada .glb).</p>
+    <p>Museu de Biologia da UnB · @mbiounb</p>
+  </div>
+</footer>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script>
+{
+  const mv=document.getElementById('mv'),be=document.getElementById('b-esq'),bv=document.getElementById('b-vida'),prog=document.getElementById('prog'),hint=document.getElementById('hint');
+  const models={
+    esq:{src:'thylacosmilus-esqueleto.glb',alt:'Modelo 3D do crânio de Thylacosmilus, com os longos caninos superiores',btn:be},
+    vida:{src:'thylacosmilus-paleoarte.glb',alt:'Reconstrução em vida de Thylacosmilus, um predador quadrúpede com caninos em forma de sabre',btn:bv}
+  };
+  function show(k){
+    const m=models[k];
+    mv.src=m.src; mv.alt=m.alt;
+    for(const o of Object.values(models)) o.btn.setAttribute('aria-pressed',String(o===m));
+  }
+  mv.addEventListener('load',()=>{document.getElementById('arnote').hidden=mv.canActivateAR});
+  be.addEventListener('click',()=>show('esq'));
+  bv.addEventListener('click',()=>show('vida'));
+  mv.addEventListener('progress',e=>{const p=e.detail.totalProgress;prog.style.transform='scaleX('+p+')';prog.style.opacity=p>=1?0:1});
+  mv.addEventListener('camera-change',e=>{if(e.detail.source==='user')hint.style.opacity=0},{once:false});
+}
+</script>
+</body>
+</html>
